@@ -1,0 +1,248 @@
+* { margin: 0; padding: 0; box-sizing: border-box; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
+html, body { touch-action: manipulation; overscroll-behavior: none; }
+
+body {
+  min-height: 100vh;
+  font-family: "Segoe UI", Tahoma, sans-serif;
+  background: linear-gradient(160deg, #0b1d3a 0%, #16345e 40%, #2a5b8f 100%);
+  color: #fff;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 14px;
+  overflow-x: hidden;
+}
+
+.title {
+  font-size: clamp(18px, 4vw, 30px);
+  text-align: center;
+  letter-spacing: 1px;
+  text-shadow: 0 0 12px #6cf, 0 3px 0 #000;
+  animation: glow 2.5s ease-in-out infinite alternate;
+  margin-bottom: 8px;
+}
+.title small { font-size: 0.45em; color: #bfe3ff; text-shadow: none; }
+@keyframes glow { from { text-shadow: 0 0 8px #6cf; } to { text-shadow: 0 0 22px #9df, 0 3px 0 #000; } }
+
+.hud {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  justify-content: center;
+  background: rgba(0,0,0,.35);
+  border: 1px solid rgba(255,255,255,.2);
+  border-radius: 14px;
+  padding: 8px 10px;
+  margin-bottom: 12px;
+  backdrop-filter: blur(6px);
+  font-size: clamp(11px, 2.6vw, 14px);
+}
+.hud-item { padding: 4px 8px; background: rgba(255,255,255,.08); border-radius: 8px; white-space: nowrap; }
+.hud-item b { color: #ffd54a; }
+.hud-btn {
+  cursor: pointer; border: none; border-radius: 8px; padding: 4px 10px;
+  background: linear-gradient(180deg,#3fa9f5,#1c6fc4); color:#fff; font-weight: bold;
+  transition: transform .15s, filter .15s;
+}
+.hud-btn.small { background: linear-gradient(180deg,#8a6cf0,#5b3fd6); font-size: 0.85em; }
+.hud-btn:hover { transform: scale(1.08); filter: brightness(1.2); }
+.hud-btn:active { transform: scale(0.95); }
+
+.scene-wrap { width: 100%; max-width: 960px; display: flex; justify-content: center; }
+.scene {
+  position: relative;
+  width: 100%;
+  border-radius: 18px;
+  overflow: visible;
+  box-shadow: 0 10px 40px rgba(0,0,0,.6), 0 0 0 4px rgba(255,255,255,.15);
+  animation: sceneShake .5s ease;
+}
+@keyframes sceneShake { 0%{transform:scale(.96)} 60%{transform:scale(1.02)} 100%{transform:scale(1)} }
+.photo {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 18px;
+  pointer-events: none;
+  background: rgba(255,255,255,.06);
+}
+
+/* --- Невидимые зоны --- */
+.zone {
+  position: absolute;
+  cursor: pointer;
+  border-radius: 10px;
+  transition: box-shadow .2s, background .2s;
+  z-index: 5;
+}
+.zone:hover { box-shadow: 0 0 0 2px rgba(255,255,255,.55), inset 0 0 20px rgba(255,255,255,.15); }
+.zone1 { left: 60%; top: 38%; width: 28%; height: 34%; }
+.zone2 { left: 48%; top: 34%; width: 12%; height: 22%; z-index: 6; }
+.zone3 { left: 34%; top: 35%; width: 15%; height: 15%; z-index: 6; }
+.zone4 { left: 3%;  top: 35%; width: 46%; height: 32%; }
+body.show-hitboxes .zone { box-shadow: 0 0 0 2px #ff3c3c, inset 0 0 14px rgba(255,60,60,.25); }
+body.show-hitboxes .zone::after {
+  content: attr(data-zone);
+  position: absolute; top: 2px; left: 4px;
+  color: #ff5c5c; font-size: 12px; font-weight: bold; text-shadow: 0 0 4px #000;
+}
+
+/* --- FX-эффекты на зонах --- */
+.zone.fx-glow { animation: fxGlow 1.2s ease; }
+@keyframes fxGlow {
+  0%   { box-shadow: 0 0 0 0 rgba(255,230,120,0); }
+  25%  { box-shadow: 0 0 45px 25px rgba(255,230,120,.85), inset 0 0 35px rgba(255,255,180,.6); }
+  60%  { box-shadow: 0 0 30px 15px rgba(255,180,80,.6), inset 0 0 25px rgba(255,200,120,.4); }
+  100% { box-shadow: 0 0 0 0 rgba(255,230,120,0); }
+}
+.zone.fx-boing { animation: fxBoing .7s cubic-bezier(.3,1.6,.4,1); }
+@keyframes fxBoing {
+  0% { transform: translateY(0) scale(1); }
+  25% { transform: translateY(-14px) scaleY(1.15) scaleX(.9); }
+  50% { transform: translateY(3px) scaleY(.85) scaleX(1.1); }
+  75% { transform: translateY(-7px) scaleY(1.08); }
+  100% { transform: translateY(0) scale(1); }
+}
+.zone.fx-smoke { animation: fxSmoke .8s ease; }
+@keyframes fxSmoke {
+  0% { filter: blur(0); transform: scale(1); }
+  50% { filter: blur(6px); transform: scale(.92) rotate(-2deg); }
+  100% { filter: blur(0); transform: scale(1); }
+}
+.zone.fx-shock { animation: fxShock .5s ease; }
+@keyframes fxShock {
+  0%,100% { transform: translate(0,0); }
+  20% { transform: translate(-5px,3px); }
+  40% { transform: translate(5px,-3px); }
+  60% { transform: translate(-4px,-2px); }
+  80% { transform: translate(3px,2px); }
+}
+
+/* --- Табличка --- */
+.sign {
+  position: absolute; left: 63%; top: 46%;
+  z-index: 7;
+  padding: 8px 12px;
+  background: linear-gradient(180deg,#ffe27a,#e8b33a);
+  color: #4a2c00; font-weight: 900; font-size: clamp(12px,2.4vw,18px);
+  border: 3px solid #7a5a10; border-radius: 8px;
+  transform: rotate(-6deg) scale(0);
+  transition: transform .35s cubic-bezier(.2,1.8,.4,1);
+  box-shadow: 0 6px 16px rgba(0,0,0,.4);
+  pointer-events: none;
+  white-space: nowrap;
+}
+.sign.show { transform: rotate(-6deg) scale(1); animation: signWobble 1s ease-in-out infinite alternate; }
+@keyframes signWobble { from { transform: rotate(-8deg) scale(1); } to { transform: rotate(-3deg) scale(1.04); } }
+
+/* --- Фары --- */
+.lights { position: absolute; left: 3%; top: 35%; width: 52%; height: 32%; z-index: 6; pointer-events: none; opacity: 0; }
+.beam {
+  position: absolute; top: 42%; width: 34%; height: 26%;
+  background: radial-gradient(ellipse at center, rgba(255,255,240,.95) 0%, rgba(255,255,200,.5) 45%, transparent 75%);
+  filter: blur(2px);
+  transform: scale(0);
+}
+.beam.l { left: 2%; }
+.beam.r { left: 20%; }
+.lights.flash .beam { animation: beamFlash 1.2s ease-out; }
+@keyframes beamFlash {
+  0% { transform: scale(0); opacity: 0; }
+  20% { transform: scale(1.6); opacity: 1; }
+  50% { transform: scale(1.2); opacity: .8; }
+  70% { transform: scale(1.5); opacity: 1; }
+  100% { transform: scale(1.8); opacity: 0; }
+}
+
+/* Тряска машины */
+.scene.car-shake .photo { animation: carShake .9s linear; }
+@keyframes carShake {
+  0%,100% { transform: translate(0,0) }
+  10% { transform: translate(-6px,2px) rotate(-.5deg) }
+  25% { transform: translate(5px,-3px) rotate(.5deg) }
+  40% { transform: translate(-7px,1px) }
+  55% { transform: translate(6px,3px) rotate(-.4deg) }
+  70% { transform: translate(-4px,-2px) }
+  85% { transform: translate(3px,1px) }
+}
+
+/* Брызги */
+.splashes { position: absolute; inset: 0; z-index: 9; pointer-events: none; overflow: visible; }
+.splash { position: absolute; font-size: 22px; animation: splashFly .9s ease-out forwards; }
+@keyframes splashFly {
+  0% { transform: translate(0,0) scale(.5); opacity: 1; }
+  100% { transform: translate(var(--dx), var(--dy)) scale(1.3) rotate(720deg); opacity: 0; }
+}
+
+/* Дым стелса */
+.smoke { position: absolute; inset: 0; z-index: 9; pointer-events: none; }
+.puff { position: absolute; font-size: 26px; animation: puffGo 1.1s ease-out forwards; }
+@keyframes puffGo {
+  0% { transform: translate(0,0) scale(.4); opacity: 1; }
+  100% { transform: translate(var(--dx), var(--dy)) scale(1.6); opacity: 0; }
+}
+
+/* Реплики */
+.bubble-layer { position: fixed; inset: 0; pointer-events: none; z-index: 50; overflow: hidden; }
+.bubble {
+  position: absolute;
+  padding: 10px 16px;
+  background: #fff;
+  color: #111;
+  font-weight: 800;
+  font-size: clamp(14px, 3vw, 20px);
+  border-radius: 16px;
+  border: 3px solid #111;
+  box-shadow: 4px 5px 0 rgba(0,0,0,.5);
+  animation: bubblePop 2.4s ease forwards;
+  max-width: 70vw;
+  text-align: center;
+}
+@keyframes bubblePop {
+  0% { transform: scale(0) rotate(-8deg); opacity: 0; }
+  12% { transform: scale(1.15) rotate(3deg); opacity: 1; }
+  22% { transform: scale(1) rotate(-2deg); }
+  80% { opacity: 1; transform: translateY(0) scale(1); }
+  100% { opacity: 0; transform: translateY(-60px) scale(.8); }
+}
+
+.status-flash { animation: statusFlash .5s ease; color: #ff6b6b !important; }
+@keyframes statusFlash { 0%,100%{transform:scale(1)} 50%{transform:scale(1.4)} }
+
+.footer { margin-top: 14px; color: #9cc4e8; font-size: 13px; opacity: .8; }
+
+/* ---------- Мобильная адаптация ---------- */
+@media (max-width: 640px) {
+  body { padding: 8px; }
+  .title { margin-bottom: 6px; letter-spacing: 0; }
+  .hud { gap: 4px; padding: 6px; border-radius: 10px; margin-bottom: 8px; }
+  .hud-item { padding: 3px 6px; }
+  .hud-btn { padding: 6px 12px; } /* удобнее пальцу */
+  .scene { border-radius: 12px; }
+  .bubble {
+    font-size: 14px;
+    padding: 7px 12px;
+    border-width: 2px;
+    max-width: 80vw;
+    line-height: 1.25;
+  }
+  .sign { font-size: 12px; padding: 6px 8px; }
+  .splash, .puff { font-size: 16px; }
+  .footer { font-size: 11px; }
+}
+
+/* Очень узкие экраны */
+@media (max-width: 380px) {
+  .hud { font-size: 11px; }
+  .hud-btn { font-size: 11px; }
+}
+
+/* Учёт «челки» и системных панелей на телефонах */
+@supports (padding: max(0px)) {
+  body {
+    padding-left: max(8px, env(safe-area-inset-left));
+    padding-right: max(8px, env(safe-area-inset-right));
+    padding-top: max(8px, env(safe-area-inset-top));
+  }
+}
+

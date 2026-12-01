@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>🚗 ПРИКЛЮЧЕНИЕ ШАХИ В СУГРОБЕ — интерактивный угар</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<h1 class="title">🚗❄️ ПРИКЛЮЧЕНИЕ ШАХИ❄️🚗<br><small>тыкай во всех — они отреагируют 💥</small></h1>
+
+<div class="hud">
+  <div class="hud-item">👆 Тапов: <b id="tapCount">0</b></div>
+  <div class="hud-item">🥶 Сугроб: <b id="driftStatus">НЕ ПРОДАВЛЕН</b></div>
+  <div class="hud-item">🚀 Попыток выехать: <b id="carAttempts">0</b></div>
+  <button id="soundBtn" class="hud-btn">🔊 Звук: ВКЛ</button>
+  <button id="hitboxBtn" class="hud-btn small">🎯 Хитбоксы</button>
+</div>
+
+<div class="scene-wrap">
+  <div class="scene" id="scene">
+    <img src="photo.jpg" alt="Пацаны и Шестёрка" draggable="false" class="photo">
+
+    <!-- Слои-реакции -->
+    <div class="zone zone1" id="z1" data-zone="1"></div>
+    <div class="zone zone2" id="z2" data-zone="2"></div>
+    <div class="zone zone3" id="z3" data-zone="3"></div>
+    <div class="zone zone4" id="z4" data-zone="4"></div>
+
+    <!-- Фары -->
+    <div class="lights" id="lights"><span class="beam l"></span><span class="beam r"></span></div>
+
+    <!-- Брызги -->
+    <div class="splashes" id="splashes"></div>
+    <div class="smoke" id="smoke"></div>
+  </div>
+</div>
+
+<div class="bubble-layer" id="bubbles"></div>
+
+<footer class="footer">зима. всеволод. шаха. шаровая🧊</footer>
+
+<script src="script.js"></script>
+</body>
+</html>
